@@ -1,4 +1,24 @@
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Environment & Secrets
 .env*
+
+# Generated & Temp files
 qr_codes/
+mail_temp_*/
+temp_read_*
+
+# Personal & Sensitive Data (Excel, PDF, Images)
+*.xlsx
+*.xls
+*.csv
+*.pdf
+images/
+auto_import_*/
+*.jpg
+*.jpeg
+*.png
+*.gif

@@ -34,15 +34,17 @@ IMAGE_DIR = "images"
 
 # Excelのカラム定義をイベントごとに分けることで柔軟に対応
 COLUMNS_A = [
-    "登録日時", "ステータス", "会社名", "部署名", "役職", "氏名", "氏名（ふりがな）",
-    "電話番号", "メールアドレス", "郵便番号", "住所", "建物名", "画像パス",
-    "ID", "座席", "出欠"
+    "登録日時", "ステータス", "会社名", "会社名（ふりがな）", "部署名", "役職", "氏名", "氏名（ふりがな）",
+    "電話番号", "メールアドレス", "CCメールアドレス", "郵便番号", "住所", "建物名", "画像パス",
+    "ID", "テーブル", "出欠",
+    "【懇親ゴルフ会】参加有無", "ご連絡先情報の追加・変更希望確認", "ご担当者様情報（所属部署・役職・氏名）"
 ]
 
 COLUMNS_B = [
-    "登録日時", "ステータス", "会社名", "部署名", "役職", "氏名", "氏名（ふりがな）",
-    "電話番号", "メールアドレス", "郵便番号", "住所", "建物名", "画像パス",
-    "ID", "生年月日", "平均スコア", "出欠", "コース"
+    "登録日時", "ステータス", "会社名", "会社名（ふりがな）", "部署名", "役職", "氏名", "氏名（ふりがな）",
+    "電話番号", "メールアドレス", "CCメールアドレス", "郵便番号", "住所", "建物名", "画像パス",
+    "ID", "生年月日", "平均スコア", "出欠",
+    "【感謝の集い】参加有無", "ご連絡先情報の追加・変更希望確認", "ご担当者様情報（所属部署・役職・氏名）"
 ]
 
 # OCRプロンプトを共通化（自動読込・手動登録で同一のプロンプトを使う）
@@ -266,61 +268,52 @@ def render_event_tab(excel_file, event_key, event_label):
         """
         st.markdown(card_html, unsafe_allow_html=True)
 
-        # エクスポートと直接開くボタン
-        col_btn1, col_btn2 = st.columns(2)
-        with col_btn1:
-            with open(excel_file, "rb") as f:
-                st.download_button(
-                    label=f"📥 {event_label}のExcelファイルをエクスポート",
-                    data=f,
-                    file_name=os.path.basename(excel_file),
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    key=f"dl_btn_{event_key}",
-                    use_container_width=True
-                )
-        with col_btn2:
-            if st.button(f"🟢 {event_label}のExcelファイルを直接開く", key=f"open_btn_{event_key}", use_container_width=True):
-                try:
-                    os.startfile(excel_file)
-                    st.toast("Excelファイルを起動しました。")
-                except Exception as e:
-                    st.error(f"Excelファイルを開くことができませんでした: {e}")
+        # 直接開くボタン
+        if st.button(f"🟢 {event_label}のExcelファイルを直接開く", key=f"open_btn_{event_key}", use_container_width=True):
+            try:
+                os.startfile(excel_file)
+                st.toast("Excelファイルを起動しました。")
+            except Exception as e:
+                st.error(f"Excelファイルを開くことができませんでした: {e}")
 
         if not df.empty and len(df) > 0:
             # テーブルヘッダー
             # テーブルヘッダーの描画（イベント別のカラム構成）
             if event_key == "A":
-                # 操作、削除、ステータス、座席、会社名、部署名、役職、氏名、氏名（ふりがな）
-                col_widths = [0.6, 0.6, 1.2, 1.0, 2.0, 1.5, 1.2, 1.5, 1.5]
+                # 操作、削除、ステータス、テーブル、会社名、会社名（ふりがな）、部署名、役職、氏名、氏名（ふりがな）
+                col_widths = [0.6, 0.6, 1.2, 1.0, 1.8, 1.5, 1.2, 1.0, 1.2, 1.2]
                 cols = st.columns(col_widths)
                 cols[0].write("**操作**")
                 cols[1].write("**削除**")
                 cols[2].write("**ステータス**")
-                cols[3].write("**座席**")
+                cols[3].write("**テーブル**")
                 cols[4].write("**会社名**")
-                cols[5].write("**部署名**")
-                cols[6].write("**役職**")
-                cols[7].write("**氏名**")
-                cols[8].write("**氏名（ふりがな）**")
+                cols[5].write("**会社名（ふりがな）**")
+                cols[6].write("**部署名**")
+                cols[7].write("**役職**")
+                cols[8].write("**氏名**")
+                cols[9].write("**氏名（ふりがな）**")
             else:
-                # 操作、削除、ステータス、会社名、部署名、役職、氏名、氏名（ふりがな）、生年月日、平均スコア
-                col_widths = [0.6, 0.6, 1.2, 2.0, 1.5, 1.2, 1.5, 1.5, 1.2, 1.0]
+                # 操作、削除、ステータス、会社名、会社名（ふりがな）、部署名、役職、氏名、氏名（ふりがな）、生年月日、平均スコア
+                col_widths = [0.6, 0.6, 1.1, 1.6, 1.4, 1.2, 1.0, 1.2, 1.2, 1.1, 0.9]
                 cols = st.columns(col_widths)
                 cols[0].write("**操作**")
                 cols[1].write("**削除**")
                 cols[2].write("**ステータス**")
                 cols[3].write("**会社名**")
-                cols[4].write("**部署名**")
-                cols[5].write("**役職**")
-                cols[6].write("**氏名**")
-                cols[7].write("**氏名（ふりがな）**")
-                cols[8].write("**生年月日**")
-                cols[9].write("**平均スコア**")
+                cols[4].write("**会社名（ふりがな）**")
+                cols[5].write("**部署名**")
+                cols[6].write("**役職**")
+                cols[7].write("**氏名**")
+                cols[8].write("**氏名（ふりがな）**")
+                cols[9].write("**生年月日**")
+                cols[10].write("**平均スコア**")
 
             st.markdown("<hr style='margin: 5px 0 10px 0;'>", unsafe_allow_html=True)
 
-            # リスト表示（降順で表示：最新が上にくるように反転）
-            df_display = df.iloc[::-1]
+            # リスト表示（降順で表示：最新が上にくるように反転、空行・凡例行は除外）
+            valid_mask = df.apply(lambda r: event_config.is_valid_participant(r, "氏名", "会社名"), axis=1)
+            df_display = df[valid_mask].iloc[::-1]
             for orig_idx, row in df_display.iterrows():
                 status = row["ステータス"]
                 if status == "確定":
@@ -351,16 +344,18 @@ def render_event_tab(excel_file, event_key, event_label):
                     with row_cols[2]:
                         st.markdown(f"<div style='background-color: {bg_color}; color: {text_color}; padding: 6px; border-radius: 4px; text-align: center; font-weight: bold;'>{status}</div>", unsafe_allow_html=True)
                     with row_cols[3]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('座席', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('テーブル', '')}</div>", unsafe_allow_html=True)
                     with row_cols[4]:
                         st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row['会社名']}</div>", unsafe_allow_html=True)
                     with row_cols[5]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('部署名', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('会社名（ふりがな）', '')}</div>", unsafe_allow_html=True)
                     with row_cols[6]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('役職', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('部署名', '')}</div>", unsafe_allow_html=True)
                     with row_cols[7]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row['氏名']}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('役職', '')}</div>", unsafe_allow_html=True)
                     with row_cols[8]:
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row['氏名']}</div>", unsafe_allow_html=True)
+                    with row_cols[9]:
                         st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('氏名（ふりがな）', '')}</div>", unsafe_allow_html=True)
                 else:
                     row_cols = st.columns(col_widths)
@@ -379,16 +374,18 @@ def render_event_tab(excel_file, event_key, event_label):
                     with row_cols[3]:
                         st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row['会社名']}</div>", unsafe_allow_html=True)
                     with row_cols[4]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('部署名', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('会社名（ふりがな）', '')}</div>", unsafe_allow_html=True)
                     with row_cols[5]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('役職', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('部署名', '')}</div>", unsafe_allow_html=True)
                     with row_cols[6]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row['氏名']}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('役職', '')}</div>", unsafe_allow_html=True)
                     with row_cols[7]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('氏名（ふりがな）', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row['氏名']}</div>", unsafe_allow_html=True)
                     with row_cols[8]:
-                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('生年月日', '')}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('氏名（ふりがな）', '')}</div>", unsafe_allow_html=True)
                     with row_cols[9]:
+                        st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('生年月日', '')}</div>", unsafe_allow_html=True)
+                    with row_cols[10]:
                         st.markdown(f"<div style='background-color: {bg_color}; padding: 6px; border-radius: 4px;'>{row.get('平均スコア', '')}</div>", unsafe_allow_html=True)
         else:
             st.info("登録済みの名刺データはまだありません。")
@@ -500,7 +497,13 @@ def run_auto_import(directory, excel_file, event_label):
             timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 
             new_img_filename = f"{fn_company}_{fn_name}_{timestamp}_{idx}.jpg"
-            dest_img_path = os.path.join(IMAGE_DIR, new_img_filename)
+            
+            # イベントごとに退避フォルダを分ける
+            event_sub_dir = "event_kansha" if event_label == "感謝の集い" else "event_golf"
+            save_dir = os.path.join(IMAGE_DIR, event_sub_dir)
+            os.makedirs(save_dir, exist_ok=True)
+            
+            dest_img_path = os.path.join(save_dir, new_img_filename)
 
             if image.mode != "RGB":
                 image = image.convert("RGB")
@@ -510,6 +513,11 @@ def run_auto_import(directory, excel_file, event_label):
             now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             next_id = generate_next_id(df, prefix)
             cols = COLUMNS_A if event_label == "感謝の集い" else COLUMNS_B
+            # 58期のデータからふりがなを自動補完
+            c_name = ocr_res.get("company", "")
+            p_name = ocr_res.get("name", "")
+            ref_c_kana, ref_p_kana = event_config.lookup_reference_furigana(c_name, p_name)
+
             new_row = {}
             for col in cols:
                 if col == "登録日時":
@@ -517,13 +525,17 @@ def run_auto_import(directory, excel_file, event_label):
                 elif col == "ステータス":
                     new_row[col] = "未確定"
                 elif col == "会社名":
-                    new_row[col] = ocr_res.get("company", "")
+                    new_row[col] = c_name
+                elif col == "会社名（ふりがな）":
+                    new_row[col] = ref_c_kana if ref_c_kana else ""
                 elif col == "部署名":
                     new_row[col] = ocr_res.get("department", "")
                 elif col == "役職":
                     new_row[col] = ocr_res.get("position", "")
                 elif col == "氏名":
-                    new_row[col] = ocr_res.get("name", "")
+                    new_row[col] = p_name
+                elif col == "氏名（ふりがな）":
+                    new_row[col] = ref_p_kana if ref_p_kana else ""
                 elif col == "電話番号":
                     new_row[col] = ocr_res.get("phone", "")
                 elif col == "メールアドレス":
@@ -624,17 +636,23 @@ if st.session_state.view_mode == "list":
                 with col2:
                     st.subheader("📝 読込データ (手動登録確認)")
                     with st.form("manual_edit_form"):
-                        company = st.text_input("会社名", value=st.session_state.ocr_data.get("company", ""))
+                        ocr_company = st.session_state.ocr_data.get("company", "")
+                        ocr_name = st.session_state.ocr_data.get("name", "")
+                        ref_c_kana, ref_p_kana = event_config.lookup_reference_furigana(ocr_company, ocr_name)
+
+                        company = st.text_input("会社名", value=ocr_company)
+                        company_kana = st.text_input("会社名（ふりがな）", value=ref_c_kana if ref_c_kana else "")
                         department = st.text_input("部署名", value=st.session_state.ocr_data.get("department", ""))
                         position = st.text_input("役職", value=st.session_state.ocr_data.get("position", ""))
-                        name = st.text_input("氏名", value=st.session_state.ocr_data.get("name", ""))
-                        furigana = st.text_input("氏名（ふりがな）", value="")
+                        name = st.text_input("氏名", value=ocr_name)
+                        furigana = st.text_input("氏名（ふりがな）", value=ref_p_kana if ref_p_kana else "")
                         phone = st.text_input("電話番号", value=st.session_state.ocr_data.get("phone", ""))
                         email = st.text_input("メールアドレス", value=st.session_state.ocr_data.get("email", ""))
+                        cc_email = st.text_input("CCメールアドレス", value="")
                         postal_code = st.text_input("郵便番号", value=st.session_state.ocr_data.get("postal_code", ""))
                         address = st.text_input("住所", value=st.session_state.ocr_data.get("address", ""))
                         building = st.text_input("建物名", value="")
-                        seat_label = "座席 (任意)" if manual_event == "感謝の集い" else "コース (任意)"
+                        seat_label = "テーブル (任意)" if manual_event == "感謝の集い" else "コース (任意)"
                         seat = st.text_input(seat_label, value="")
 
                         if manual_event == "懇親ゴルフ":
@@ -647,79 +665,103 @@ if st.session_state.view_mode == "list":
                         submit_button = st.form_submit_button("Excelに確定登録")
 
                         if submit_button:
-                            excel_file = EXCEL_A if manual_event == "感謝の集い" else EXCEL_B
-                            now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                            # もし入力欄が空白であれば、登録直前に58期データベースから再補完を試みる
+                            temp_furigana = furigana.strip()
+                            temp_company_kana = company_kana.strip()
+                            
+                            if not temp_furigana or not temp_company_kana:
+                                ref_c, ref_p = event_config.lookup_reference_furigana(company.strip(), name.strip())
+                                if not temp_furigana and ref_p:
+                                    temp_furigana = ref_p
+                                if not temp_company_kana and ref_c:
+                                    temp_company_kana = ref_c
 
-                            # 画像の保存（安全なファイル名に変換）
-                            fn_company = sanitize_filename(company)
-                            fn_name = sanitize_filename(name)
-                            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                            if not temp_furigana:
+                                st.error("⚠️ 「氏名（ふりがな）」が入力されていません。ふりがなを入力してから登録してください。（データは登録されません）")
+                            else:
+                                excel_file = EXCEL_A if manual_event == "感謝の集い" else EXCEL_B
+                                now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-                            img_filename = f"{fn_company}_{fn_name}_{timestamp}.jpg"
-                            img_path = os.path.join(IMAGE_DIR, img_filename)
+                                # 画像の保存（安全なファイル名に変換）
+                                fn_company = sanitize_filename(company)
+                                fn_name = sanitize_filename(name)
+                                timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 
-                            try:
-                                image = Image.open(uploaded_file)
-                                if image.mode != "RGB":
-                                    image = image.convert("RGB")
-                                image.save(img_path, "JPEG")
+                                img_filename = f"{fn_company}_{fn_name}_{timestamp}.jpg"
+                                
+                                # イベントごとに退避フォルダを分ける
+                                event_sub_dir = "event_kansha" if manual_event == "感謝の集い" else "event_golf"
+                                save_dir = os.path.join(IMAGE_DIR, event_sub_dir)
+                                os.makedirs(save_dir, exist_ok=True)
+                                
+                                img_path = os.path.join(save_dir, img_filename)
 
-                                df = load_data(excel_file)
-                                prefix = "A-" if manual_event == "感謝の集い" else "B-"
-                                next_id = generate_next_id(df, prefix)
+                                try:
+                                    image = Image.open(uploaded_file)
+                                    if image.mode != "RGB":
+                                        image = image.convert("RGB")
+                                    image.save(img_path, "JPEG")
 
-                                cols = COLUMNS_A if manual_event == "感謝の集い" else COLUMNS_B
-                                new_row = {}
-                                for col in cols:
-                                    if col == "登録日時":
-                                        new_row[col] = now_str
-                                    elif col == "ステータス":
-                                        new_row[col] = "確定"
-                                    elif col == "会社名":
-                                        new_row[col] = company.strip()
-                                    elif col == "部署名":
-                                        new_row[col] = department.strip()
-                                    elif col == "役職":
-                                        new_row[col] = position.strip()
-                                    elif col == "氏名":
-                                        new_row[col] = name.strip()
-                                    elif col == "氏名（ふりがな）":
-                                        new_row[col] = furigana.strip()
-                                    elif col == "電話番号":
-                                        new_row[col] = phone.strip()
-                                    elif col == "メールアドレス":
-                                        new_row[col] = email.strip()
-                                    elif col == "郵便番号":
-                                        new_row[col] = postal_code.strip()
-                                    elif col == "住所":
-                                        new_row[col] = address.strip()
-                                    elif col == "建物名":
-                                        new_row[col] = building.strip()
-                                    elif col == "画像パス":
-                                        new_row[col] = img_path
-                                    elif col == "ID":
-                                        new_row[col] = next_id
-                                    elif col in ["座席", "コース"]:
-                                        new_row[col] = seat.strip()
-                                    elif col == "出欠":
-                                        new_row[col] = 0
-                                    elif col == "生年月日" and manual_event == "懇親ゴルフ":
-                                        new_row[col] = birthday.strip()
-                                    elif col == "平均スコア" and manual_event == "懇親ゴルフ":
-                                        new_row[col] = score.strip()
-                                    else:
-                                        new_row[col] = ""
-                                df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
-                                df.to_excel(excel_file, index=False)
+                                    df = load_data(excel_file)
+                                    prefix = "A-" if manual_event == "感謝の集い" else "B-"
+                                    next_id = generate_next_id(df, prefix)
 
-                                st.success(f"{manual_event} に確定データとして追加しました。")
-                                st.session_state.ocr_data = {}
-                                st.session_state.active_tab = 0 if manual_event == "感謝の集い" else 1
-                                st.rerun()
-                            except PermissionError:
-                                st.error(f"「{excel_file}」が開かれているため保存できません。")
-                            except Exception as e:
-                                st.error(f"保存エラー: {e}")
+                                    cols = COLUMNS_A if manual_event == "感謝の集い" else COLUMNS_B
+                                    new_row = {}
+                                    for col in cols:
+                                        if col == "登録日時":
+                                            new_row[col] = now_str
+                                        elif col == "ステータス":
+                                            new_row[col] = "確定"
+                                        elif col == "会社名":
+                                            new_row[col] = company.strip()
+                                        elif col == "会社名（ふりがな）":
+                                            new_row[col] = temp_company_kana
+                                        elif col == "部署名":
+                                            new_row[col] = department.strip()
+                                        elif col == "役職":
+                                            new_row[col] = position.strip()
+                                        elif col == "氏名":
+                                            new_row[col] = name.strip()
+                                        elif col == "氏名（ふりがな）":
+                                            new_row[col] = temp_furigana
+                                        elif col == "電話番号":
+                                            new_row[col] = phone.strip()
+                                        elif col == "メールアドレス":
+                                            new_row[col] = email.strip()
+                                        elif col == "CCメールアドレス":
+                                            new_row[col] = cc_email.strip()
+                                        elif col == "郵便番号":
+                                            new_row[col] = postal_code.strip()
+                                        elif col == "住所":
+                                            new_row[col] = address.strip()
+                                        elif col == "建物名":
+                                            new_row[col] = building.strip()
+                                        elif col == "画像パス":
+                                            new_row[col] = img_path
+                                        elif col == "ID":
+                                            new_row[col] = next_id
+                                        elif col in ["テーブル", "コース"]:
+                                            new_row[col] = seat.strip()
+                                        elif col == "出欠":
+                                            new_row[col] = 0
+                                        elif col == "生年月日" and manual_event == "懇親ゴルフ":
+                                            new_row[col] = birthday.strip()
+                                        elif col == "平均スコア" and manual_event == "懇親ゴルフ":
+                                            new_row[col] = score.strip()
+                                        else:
+                                            new_row[col] = ""
+                                    df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
+                                    df.to_excel(excel_file, index=False)
+
+                                    st.success(f"{manual_event} に確定データとして追加しました。")
+                                    st.session_state.ocr_data = {}
+                                    st.session_state.active_tab = 0 if manual_event == "感謝の集い" else 1
+                                    st.rerun()
+                                except PermissionError:
+                                    st.error(f"「{excel_file}」が開かれているため保存できません。")
+                                except Exception as e:
+                                    st.error(f"保存エラー: {e}")
 
     # 自動読込セクション
     st.subheader("📂 フォルダ自動読込")
@@ -824,19 +866,36 @@ elif st.session_state.view_mode == "detail":
                 st.subheader("📝 データ詳細・編集")
 
                 with st.form("detail_edit_form"):
-                    company = st.text_input("会社名", value=str(row_data.get("会社名", "")) if pd.notna(row_data.get("会社名")) else "")
+                    c_val = str(row_data.get("会社名", "")) if pd.notna(row_data.get("会社名")) else ""
+                    p_val = str(row_data.get("氏名", "")) if pd.notna(row_data.get("氏名")) else ""
+                    
+                    c_kana_val = str(row_data.get("会社名（ふりがな）", "")) if pd.notna(row_data.get("会社名（ふりがな）")) else ""
+                    p_kana_val = str(row_data.get("氏名（ふりがな）", "")) if pd.notna(row_data.get("氏名（ふりがな）")) else ""
+                    
+                    # 登録データにふりがな情報が欠落している場合、58期データベースから補完を試みる
+                    if not c_kana_val.strip() or not p_kana_val.strip():
+                        ref_c, ref_p = event_config.lookup_reference_furigana(c_val, p_val)
+                        if not c_kana_val.strip() and ref_c:
+                            c_kana_val = ref_c
+                        if not p_kana_val.strip() and ref_p:
+                            p_kana_val = ref_p
+                            
+                    company = st.text_input("会社名", value=c_val)
+                    company_kana = st.text_input("会社名（ふりがな）", value=c_kana_val)
                     department = st.text_input("部署名", value=str(row_data.get("部署名", "")) if pd.notna(row_data.get("部署名")) else "")
                     position = st.text_input("役職", value=str(row_data.get("役職", "")) if pd.notna(row_data.get("役職")) else "")
-                    name = st.text_input("氏名", value=str(row_data.get("氏名", "")) if pd.notna(row_data.get("氏名")) else "")
-                    furigana = st.text_input("氏名（ふりがな）", value=str(row_data.get("氏名（ふりがな）", "")) if pd.notna(row_data.get("氏名（ふりがな）")) else "")
+                    name = st.text_input("氏名", value=p_val)
+                    furigana = st.text_input("氏名（ふりがな）", value=p_kana_val)
                     phone = st.text_input("電話番号", value=str(row_data.get("電話番号", "")) if pd.notna(row_data.get("電話番号")) else "")
                     email = st.text_input("メールアドレス", value=str(row_data.get("メールアドレス", "")) if pd.notna(row_data.get("メールアドレス")) else "")
+                    cc_email = st.text_input("CCメールアドレス", value=str(row_data.get("CCメールアドレス", "")) if pd.notna(row_data.get("CCメールアドレス")) else "")
                     postal_code = st.text_input("郵便番号", value=str(row_data.get("郵便番号", "")) if pd.notna(row_data.get("郵便番号")) else "")
                     address = st.text_input("住所", value=str(row_data.get("住所", "")) if pd.notna(row_data.get("住所")) else "")
                     building = st.text_input("建物名", value=str(row_data.get("建物名", "")) if pd.notna(row_data.get("建物名")) else "")
-                    seat_col = "座席" if st.session_state.selected_event == "A" else "コース"
-                    seat_label = "座席 (イベント用席番号)" if st.session_state.selected_event == "A" else "コース"
-                    seat = st.text_input(seat_label, value=str(row_data.get(seat_col, "")) if pd.notna(row_data.get(seat_col)) else "")
+                    if st.session_state.selected_event == "A":
+                        seat = st.text_input("テーブル (任意)", value=str(row_data.get("テーブル", "")) if pd.notna(row_data.get("テーブル")) else "")
+                    else:
+                        seat = ""
                     
                     if st.session_state.selected_event == "B":
                         birthday = st.text_input("生年月日（9999/99/999)", value=str(row_data.get("生年月日", "")) if pd.notna(row_data.get("生年月日")) else "")
@@ -854,39 +913,55 @@ elif st.session_state.view_mode == "detail":
                     submit_confirm = st.form_submit_button("保存 (Excelに登録/更新)", use_container_width=True)
 
                     if submit_confirm:
-                        df.loc[st.session_state.selected_idx, "会社名"] = company.strip()
-                        df.loc[st.session_state.selected_idx, "部署名"] = department.strip()
-                        df.loc[st.session_state.selected_idx, "役職"] = position.strip()
-                        df.loc[st.session_state.selected_idx, "氏名"] = name.strip()
-                        df.loc[st.session_state.selected_idx, "氏名（ふりがな）"] = furigana.strip()
-                        df.loc[st.session_state.selected_idx, "電話番号"] = phone.strip()
-                        df.loc[st.session_state.selected_idx, "メールアドレス"] = email.strip()
-                        df.loc[st.session_state.selected_idx, "郵便番号"] = postal_code.strip()
-                        df.loc[st.session_state.selected_idx, "住所"] = address.strip()
-                        df.loc[st.session_state.selected_idx, "建物名"] = building.strip()
-                        seat_col = "座席" if st.session_state.selected_event == "A" else "コース"
-                        df.loc[st.session_state.selected_idx, seat_col] = seat.strip()
-                        df.loc[st.session_state.selected_idx, "ステータス"] = status
-                        df.loc[st.session_state.selected_idx, "登録日時"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                        # 保存時にふりがなが空白の場合、再度58期データベースから検索して補完する
+                        temp_furigana = furigana.strip()
+                        temp_company_kana = company_kana.strip()
+                        
+                        if not temp_furigana or not temp_company_kana:
+                            ref_c, ref_p = event_config.lookup_reference_furigana(company.strip(), name.strip())
+                            if not temp_furigana and ref_p:
+                                temp_furigana = ref_p
+                            if not temp_company_kana and ref_c:
+                                temp_company_kana = ref_c
 
-                        if st.session_state.selected_event == "B":
-                            df.loc[st.session_state.selected_idx, "生年月日"] = birthday.strip()
-                            df.loc[st.session_state.selected_idx, "平均スコア"] = score.strip()
+                        if not temp_furigana:
+                            st.error("⚠️ 「氏名（ふりがな）」が入力されていません。ふりがなを入力してから保存してください。（ステータスは更新されません）")
+                        else:
+                            df.loc[st.session_state.selected_idx, "会社名"] = company.strip()
+                            df.loc[st.session_state.selected_idx, "会社名（ふりがな）"] = temp_company_kana
+                            df.loc[st.session_state.selected_idx, "部署名"] = department.strip()
+                            df.loc[st.session_state.selected_idx, "役職"] = position.strip()
+                            df.loc[st.session_state.selected_idx, "氏名"] = name.strip()
+                            df.loc[st.session_state.selected_idx, "氏名（ふりがな）"] = temp_furigana
+                            df.loc[st.session_state.selected_idx, "電話番号"] = phone.strip()
+                            df.loc[st.session_state.selected_idx, "メールアドレス"] = email.strip()
+                            df.loc[st.session_state.selected_idx, "CCメールアドレス"] = cc_email.strip()
+                            df.loc[st.session_state.selected_idx, "郵便番号"] = postal_code.strip()
+                            df.loc[st.session_state.selected_idx, "住所"] = address.strip()
+                            df.loc[st.session_state.selected_idx, "建物名"] = building.strip()
+                            if st.session_state.selected_event == "A":
+                                df.loc[st.session_state.selected_idx, "テーブル"] = seat.strip()
+                            df.loc[st.session_state.selected_idx, "ステータス"] = status
+                            df.loc[st.session_state.selected_idx, "登録日時"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-                        # IDが何らかの理由で空の場合は補完する
-                        if pd.isna(df.loc[st.session_state.selected_idx, "ID"]) or df.loc[st.session_state.selected_idx, "ID"] == "":
-                            prefix = "A-" if st.session_state.selected_event == "A" else "B-"
-                            df.loc[st.session_state.selected_idx, "ID"] = generate_next_id(df, prefix)
+                            if st.session_state.selected_event == "B":
+                                df.loc[st.session_state.selected_idx, "生年月日"] = birthday.strip()
+                                df.loc[st.session_state.selected_idx, "平均スコア"] = score.strip()
 
-                        try:
-                            df.to_excel(excel_file, index=False)
-                            st.success("名刺データを保存・更新しました。")
-                            st.session_state.view_mode = "list"
-                            st.session_state.selected_idx = None
-                            st.session_state.selected_event = None
-                            st.rerun()
-                        except PermissionError:
-                            st.error(f"「{excel_file}」が他のアプリで開かれているため書き込みできません。ファイルを閉じてから再度お試しください。")
+                            # IDが何らかの理由で空の場合は補完する
+                            if pd.isna(df.loc[st.session_state.selected_idx, "ID"]) or df.loc[st.session_state.selected_idx, "ID"] == "":
+                                prefix = "A-" if st.session_state.selected_event == "A" else "B-"
+                                df.loc[st.session_state.selected_idx, "ID"] = generate_next_id(df, prefix)
+
+                            try:
+                                df.to_excel(excel_file, index=False)
+                                st.success("名刺データを保存・更新しました。")
+                                st.session_state.view_mode = "list"
+                                st.session_state.selected_idx = None
+                                st.session_state.selected_event = None
+                                st.rerun()
+                            except PermissionError:
+                                st.error(f"「{excel_file}」が他のアプリで開かれているため書き込みできません。ファイルを閉じてから再度お試しください。")
 
                 # データの削除（詳細画面から削除可能にする）
                 st.divider()

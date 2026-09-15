@@ -208,21 +208,26 @@ def main():
                         comp_prefix = f"{company}　" if company else ""
                         seat_val = str(df.loc[idx, seat_col]).strip() if pd.notna(df.loc[idx, seat_col]) and str(df.loc[idx, seat_col]).strip() != "" else "未定"
                         
+                        seat_label = "テーブルは" if args.event == "kansha" else "コースは"
+                        seat_label_jp = "テーブル" if args.event == "kansha" else "コース"
+
                         # 出欠の更新（重複受付チェック付き）
                         if df.loc[idx, attend_col] == 1:
-                            display_message1 = f"お座席は 【 {seat_val} 】 です。（受付済）"
-                            display_message2 = f"{comp_prefix}{name} 様は既に出席登録されています。"
-                            message_color = (255, 204, 0) # 黄色 (RGB)
+                            # 既に受付済の場合：表示は新規受付時と全く同じ（緑色、歓迎メッセージ、音声案内）にするが、Excelの更新はスキップ
+                            display_message1 = f"{seat_label} 【 {seat_val} 】 です。"
+                            display_message2 = f"{comp_prefix}{name} 様、ご来場いただきありがとうございます。"
+                            message_color = (0, 255, 0) # 緑色 (RGB)
                             message_expiry_time = time.time() + 5.0
-                            print(f"\n【注意】 {name} 様 (ID: {data}) は既に出席済みです。座席: {seat_val}")
+                            print(f"\n【受付成功（重複）】 {name} 様 (ID: {data}) が来場されました（既に受付済）。")
+                            print(f"👉 【{seat_label_jp}案内】 {seat_val}")
                             
                             # 音声案内 (非同期 & 前の音声をクリア)
                             if speaker:
                                 try:
                                     if args.event == "kansha":
-                                        speak_text = f"テーブルは {seat_val} 席になります。"
+                                        speak_text = f"{seat_val} のテーブルです。"
                                     else:
-                                        speak_text = f"コースは {seat_val} になります。"
+                                        speak_text = f"本日はご来場ありがとうございます。コースは {seat_val} になります。"
                                     speaker.Speak(speak_text, 3)
                                 except Exception as e:
                                     print(f"音声出力エラー: {e}")
@@ -234,18 +239,18 @@ def main():
                                     df.loc[idx, attend_col] = 1
                                     df.loc[idx, status_col] = "出席済"
                                     
-                                    display_message1 = f"お座席は 【 {seat_val} 】 です。"
+                                    display_message1 = f"{seat_label} 【 {seat_val} 】 です。"
                                     display_message2 = f"{comp_prefix}{name} 様、ご来場いただきありがとうございます。"
                                     message_color = (0, 255, 0) # 緑色 (RGB)
                                     message_expiry_time = time.time() + 5.0
                                     print(f"\n【受付成功】 {name} 様 (ID: {data}) が来場されました。")
-                                    print(f"👉 【座席案内】 {seat_val}")
+                                    print(f"👉 【{seat_label_jp}案内】 {seat_val}")
                                     
                                     # 音声案内 (非同期 & 前の音声をクリア)
                                     if speaker:
                                         try:
                                             if args.event == "kansha":
-                                                speak_text = f"本日はご来場ありがとうございます。テーブルは {seat_val} 席になります。"
+                                                speak_text = f"{seat_val} のテーブルです。"
                                             else:
                                                 speak_text = f"本日はご来場ありがとうございます。コースは {seat_val} になります。"
                                             speaker.Speak(speak_text, 3)
